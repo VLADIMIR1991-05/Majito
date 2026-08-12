@@ -8,6 +8,7 @@ El jugador controla a Montag, el supuesto “traidor” de la Brigada 451. Debe 
 
 - Mapa explorable inspirado en Plaza Grande, San Francisco, La Ronda, el Centro Histórico y el Panecillo.
 - Cinco personajes con patrullas y observación de acciones clandestinas.
+- Personajes animados al caminar, con orientación, balanceo de brazos y piernas, rebote y sombras dinámicas.
 - Tres tareas públicas que construyen una coartada.
 - Tres libros secretos y una transmisión final.
 - Medidor de sospecha, cuenta regresiva, evidencia e interrogatorios.

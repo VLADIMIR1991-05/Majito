@@ -48,7 +48,7 @@ const state = {
 };
 
 function newGame(){
-  state.game={player:{x:560,y:355,r:14},crew:crewTemplate.map(c=>({...c,route:c.route.map(p=>[...p]),target:0,suspicion:0})),tasks:MAP.tasks.map(t=>({...t,done:false})),books:MAP.books.map(b=>({...b,saved:false})),signal:false,suspicion:0,time:180,near:null,logs:[],meeting:false,task:null,taskHits:0,booksSeen:0};
+  state.game={player:{x:560,y:355,r:14,direction:1,moving:false,walkTime:0},crew:crewTemplate.map(c=>({...c,route:c.route.map(p=>[...p]),target:0,suspicion:0,direction:1,moving:false,walkTime:Math.random()*10})),tasks:MAP.tasks.map(t=>({...t,done:false})),books:MAP.books.map(b=>({...b,saved:false})),signal:false,suspicion:0,time:180,near:null,logs:[],meeting:false,task:null,taskHits:0,booksSeen:0};
   updateCrew(); updateHud(); addLog("Beatty: completen la inspección antes del amanecer.");
 }
 
@@ -68,14 +68,16 @@ function update(dt){
 
 function moveEntity(p,dt,speed){
   let dx=0,dy=0;if(state.keys.has("ArrowLeft")||state.keys.has("KeyA"))dx--;if(state.keys.has("ArrowRight")||state.keys.has("KeyD"))dx++;if(state.keys.has("ArrowUp")||state.keys.has("KeyW"))dy--;if(state.keys.has("ArrowDown")||state.keys.has("KeyS"))dy++;
-  const length=Math.hypot(dx,dy)||1;tryMove(p,dx/length*speed*dt,0);tryMove(p,0,dy/length*speed*dt);
+  const length=Math.hypot(dx,dy);p.moving=length>0;if(!p.moving)return;
+  p.direction=dx<0?-1:dx>0?1:p.direction;p.walkTime+=dt*9;
+  tryMove(p,dx/length*speed*dt,0);tryMove(p,0,dy/length*speed*dt);
 }
 function tryMove(p,dx,dy){const next={x:p.x+dx,y:p.y+dy,r:p.r||12};if(next.x<35||next.x>1165||next.y<35||next.y>665)return;if(MAP.walls.some(w=>circleRect(next,w)))return;p.x=next.x;p.y=next.y}
 function circleRect(p,r){const x=Math.max(r.x,Math.min(p.x,r.x+r.w)),y=Math.max(r.y,Math.min(p.y,r.y+r.h));return Math.hypot(p.x-x,p.y-y)<p.r}
 
 function updateNpc(npc,index,dt){
   const target=npc.route[npc.target],dx=target[0]-npc.x,dy=target[1]-npc.y,d=Math.hypot(dx,dy);
-  if(d<12)npc.target=(npc.target+1)%npc.route.length;else{tryMove(npc,dx/d*npc.speed*dt,0);tryMove(npc,0,dy/d*npc.speed*dt)}
+  npc.moving=d>=12;if(d<12)npc.target=(npc.target+1)%npc.route.length;else{npc.direction=dx<0?-1:dx>0?1:npc.direction;npc.walkTime+=dt*7;tryMove(npc,dx/d*npc.speed*dt,0);tryMove(npc,0,dy/d*npc.speed*dt)}
   const player=state.game.player,dist=Math.hypot(player.x-npc.x,player.y-npc.y);
   if(dist<150&&state.game.near?.secret){const gain=npc.name==="Beatty"?25:13;state.game.suspicion=Math.min(100,state.game.suspicion+gain*dt);npc.suspicion=Math.min(100,npc.suspicion+gain*dt*.6);if(Math.random()<dt*.35)addLog(`${npc.name} te observa cerca de evidencia prohibida.`)}
   if(index===0&&dist<52&&state.game.suspicion>72)callMeeting("Beatty te confrontó en el distrito");
@@ -133,11 +135,30 @@ function draw(time){
   g.tasks.forEach(t=>{if(!t.done)drawStation(t.x,t.y,"ORDEN", "#3ee7d5");else drawStation(t.x,t.y,"LISTO","#4b6062")});
   g.books.forEach(b=>{if(!b.saved){glow(b.x,b.y,"#ffc14d",35);ctx.fillStyle="#ffc14d";ctx.fillRect(b.x-9,b.y-13,18,26)}});
   if(g.books.every(x=>x.saved)){glow(MAP.tower.x,MAP.tower.y,"#3ee7d5",55);ctx.strokeStyle="#3ee7d5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(MAP.tower.x,MAP.tower.y+25);ctx.lineTo(MAP.tower.x,MAP.tower.y-30);ctx.lineTo(MAP.tower.x-18,MAP.tower.y+15);ctx.lineTo(MAP.tower.x+18,MAP.tower.y+15);ctx.stroke()}
-  g.crew.forEach(n=>drawPerson(n.x,n.y,n.color,n.name,false));drawPerson(g.player.x,g.player.y,"#3ee7d5","TÚ",true);
+  g.crew.forEach(n=>drawPerson(n,n.color,n.name,false));drawPerson(g.player,"#3ee7d5","TÚ",true);
   if(g.near){ctx.strokeStyle=g.near.secret?"#ffc14d":"#3ee7d5";ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.near.item.x,g.near.item.y,28+Math.sin(time*.006)*3,0,Math.PI*2);ctx.stroke()}
 }
 function drawStation(x,y,text,color){ctx.fillStyle="#111923";ctx.fillRect(x-20,y-20,40,40);ctx.strokeStyle=color;ctx.strokeRect(x-20,y-20,40,40);ctx.fillStyle=color;ctx.font="700 7px Inter";ctx.fillText(text,x-15,y+3)}
-function drawPerson(x,y,color,name,isPlayer){glow(x,y,color,isPlayer?32:22);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-7,11,0,Math.PI*2);ctx.fill();ctx.fillRect(x-10,y+3,20,19);ctx.fillStyle="#071018";ctx.fillRect(x+3,y-10,9,5);ctx.fillStyle=isPlayer?"#fff":"#cbd0d5";ctx.font="700 9px Inter";ctx.textAlign="center";ctx.fillText(name,x,y-23);ctx.textAlign="left"}
+function drawPerson(person,color,name,isPlayer){
+  const {x,y}=person,dir=person.direction||1,phase=person.walkTime||0;
+  const stride=person.moving?Math.sin(phase)*7:0,bob=person.moving?Math.abs(Math.sin(phase))*2:0;
+  const armSwing=stride*.65;
+  ctx.save();ctx.translate(x,y-bob);
+  ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.ellipse(0,24+bob,16-person.moving*2,5,0,0,Math.PI*2);ctx.fill();
+  glow(0,3,color,isPlayer?34:25);
+
+  ctx.strokeStyle="#080d14";ctx.lineWidth=7;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-5,13);ctx.lineTo(-5+stride,26);ctx.moveTo(5,13);ctx.lineTo(5-stride,26);ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(-11-armSwing,14);ctx.moveTo(7,0);ctx.lineTo(11+armSwing,14);ctx.stroke();
+
+  ctx.fillStyle=color;roundedRect(-11,-5,22,24,7);ctx.fill();
+  ctx.fillStyle="#101722";roundedRect(-7,10,14,8,3);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,-13,12,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.scale(dir,1);ctx.fillStyle="#bff7ff";roundedRect(1,-17,12,7,3);ctx.fill();ctx.fillStyle="rgba(255,255,255,.7)";roundedRect(3,-16,7,2,1);ctx.fill();ctx.restore();
+  if(isPlayer){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.strokeRect(-13,-27,26,52)}
+  ctx.fillStyle=isPlayer?"#fff":"#d8dde3";ctx.font="800 10px Inter";ctx.textAlign="center";ctx.fillText(name,0,-31);ctx.restore();ctx.textAlign="left";
+}
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function glow(x,y,color,r){const q=ctx.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,color);q.addColorStop(1,"transparent");ctx.fillStyle=q;ctx.fillRect(x-r,y-r,r*2,r*2)}
 
 function animate(time){const dt=Math.min(.033,(time-(state.last||time))/1000);state.last=time;drawAtmosphere(time);update(dt);if(state.view==="gameView"&&state.game)draw(time);requestAnimationFrame(animate)}
