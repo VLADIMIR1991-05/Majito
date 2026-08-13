@@ -3,63 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fahrenheit: Guardianes de la Chispa</title>
+  <meta name="theme-color" content="#080b12">
+  <title>451: Quito en Llamas</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="game-shell">
-    <section class="stage" aria-label="Fahrenheit: Guardianes de la Chispa">
-      <canvas id="scene" width="1280" height="720" aria-hidden="true"></canvas>
-      <div class="stage-vignette"></div>
+  <canvas id="atmosphere" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <button id="homeBtn" class="wordmark" type="button"><b>451</b><span>QUITO EN LLAMAS</span></button>
+    <div class="city-meter"><span>MEMORIA DE QUITO</span><i><b id="memoryBar"></b></i><strong id="memoryValue">0%</strong></div>
+    <button id="soundBtn" class="icon-btn" type="button" aria-label="Activar sonido">♪</button>
+  </header>
 
-      <header class="topbar">
-        <div>
-          <p class="kicker">Reto de lectura interactivo</p>
-          <h1>Fahrenheit: Guardianes de la Chispa</h1>
+  <main>
+    <section id="landing" class="view landing active">
+      <div class="landing-copy">
+        <p class="tag">DEDUCCIÓN SOCIAL · CENTRO HISTÓRICO</p>
+        <h1>El traidor<br><em>es el héroe.</em></h1>
+        <p>Quito obedece la orden de quemar cada libro. Tú eres Montag: infiltra la brigada, finge cumplir órdenes y despierta la ciudad sin que Beatty descubra quién eres.</p>
+        <button id="startBtn" class="primary" type="button">INICIAR OPERACIÓN <span>→</span></button>
+      </div>
+      <div class="quito-poster" aria-hidden="true">
+        <div class="mountain"></div><div class="basilica">♜</div><div class="poster-flame">451</div>
+        <p>SE BUSCA<br>GUARDIÁN DE LIBROS</p>
+      </div>
+      <div class="ticker">PLAZA GRANDE · LA RONDA · SAN FRANCISCO · EL PANECILLO · <b>ESTADO DE CENSURA: TOTAL</b></div>
+    </section>
+
+    <section id="briefing" class="view briefing">
+      <div class="brief-card">
+        <p class="tag">TU IDENTIDAD SECRETA</p>
+        <div class="role-seal">M</div>
+        <h2>ERES MONTAG</h2>
+        <p>Para la brigada eres un agente más. En secreto eres el Guardián de la Memoria.</p>
+        <ul><li>Simula inspecciones para mantener tu coartada.</li><li>Rescata 3 libros ocultos en el Centro Histórico.</li><li>Activa la transmisión del Panecillo antes del interrogatorio.</li></ul>
+        <button id="deployBtn" class="primary" type="button">ENTRAR AL DISTRITO</button>
+      </div>
+    </section>
+
+    <section id="gameView" class="view game-view">
+      <div class="mission-hud">
+        <div><p class="tag">OPERACIÓN 01</p><h2>La noche de las hogueras</h2></div>
+        <div class="hud-stat suspicion"><span>SOSPECHA</span><b id="suspicionValue">0%</b><i><em id="suspicionBar"></em></i></div>
+        <div class="hud-stat timer"><span>INTERROGATORIO</span><b id="timerValue">03:00</b></div>
+      </div>
+      <div class="game-shell">
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="1200" height="700" tabindex="0" aria-label="Mapa jugable del Centro Histórico de Quito"></canvas>
+          <div id="roleReminder" class="role-reminder">MONTAG · NO DEJES QUE TE VEAN</div>
+          <button id="interactBtn" class="interact-btn" type="button"><kbd>E</kbd><span id="interactLabel">INTERACTUAR</span></button>
+          <div class="mobile-pad">
+            <button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+          </div>
         </div>
-        <div class="toolbar" aria-label="Controles del juego">
-          <button id="soundBtn" class="icon-button" type="button" title="Sonido" aria-label="Activar o apagar sonido">S</button>
-          <button id="restartBtn" class="icon-button" type="button" title="Reiniciar" aria-label="Reiniciar juego">R</button>
-        </div>
-      </header>
-
-      <section class="scoreboard" aria-label="Marcador">
-        <div class="meter"><span>Aciertos</span><strong id="scoreVal">0</strong><i id="scoreBar"></i></div>
-        <div class="meter"><span>Racha</span><strong id="streakVal">0</strong><i id="streakBar"></i></div>
-        <div class="meter"><span>Pistas</span><strong id="hintsVal">3</strong><i id="hintsBar"></i></div>
-        <div class="meter"><span>Nivel</span><strong id="levelVal">1</strong><i id="levelBar"></i></div>
-      </section>
-
-      <section id="panel" class="panel" aria-live="polite">
-        <p id="chapter" class="chapter"></p>
-        <h2 id="title"></h2>
-        <p id="text"></p>
-        <p id="goal" class="goal"></p>
-        <div id="challenge" class="challenge"></div>
-        <p id="feedback" class="feedback" role="status"></p>
-        <div class="actions">
-          <button id="hintBtn" class="secondary" type="button">Pista</button>
-          <button id="checkBtn" class="primary" type="button">Comprobar</button>
-        </div>
-      </section>
-
-      <aside class="notebook" aria-label="Logros">
-        <h2>Cartas ganadas</h2>
-        <ul id="cardsList"></ul>
-      </aside>
-
-      <section id="reward" class="reward" aria-live="polite" aria-label="Carta desbloqueada">
-        <div class="reward-card">
-          <button id="closeReward" class="close-button" type="button" aria-label="Continuar">X</button>
-          <div id="rewardImage" class="reward-image"></div>
-          <p id="rewardLabel" class="reward-label"></p>
-          <h2 id="rewardTitle"></h2>
-          <p id="rewardQuote" class="reward-quote"></p>
-          <button id="nextBtn" class="primary" type="button">Siguiente reto</button>
-        </div>
-      </section>
+        <aside class="side-panel">
+          <div class="mini-map-title"><span>MAPA DEL DISTRITO</span><b id="zoneName">PLAZA GRANDE</b></div>
+          <div class="objectives">
+            <p class="tag">COARTADA PÚBLICA</p>
+            <label><i id="publicProgress"></i><span>Inspecciones <b id="taskCount">0/3</b></span></label>
+            <p class="tag secret-tag">MISIÓN SECRETA</p>
+            <label class="secret"><i id="secretProgress"></i><span>Libros salvados <b id="bookCount">0/3</b></span></label>
+            <label class="secret"><i id="signalProgress"></i><span>Transmisión <b id="signalState">BLOQUEADA</b></span></label>
+          </div>
+          <div class="crew-list"><p class="tag">BRIGADA 451</p><div id="crewList"></div></div>
+          <div id="eventLog" class="event-log"><p>Sistema: patrulla iniciada.</p></div>
+        </aside>
+      </div>
     </section>
   </main>
+
+  <section id="taskModal" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal-card task-card"><button class="close-x" data-close="taskModal">×</button><p class="tag">ORDEN DEL SISTEMA</p><h2 id="taskTitle">VERIFICAR ARCHIVO</h2><p id="taskText"></p><div id="taskPuzzle" class="task-puzzle"></div></div>
+  </section>
+
+  <section id="meeting" class="overlay meeting" role="dialog" aria-modal="true">
+    <div class="meeting-card">
+      <div class="meeting-head"><p class="tag">INTERROGATORIO DE EMERGENCIA</p><h2>¿QUIÉN PROTEGE LOS LIBROS?</h2><p>La brigada encontró evidencia de resistencia. Revisa las declaraciones y desvía la sospecha.</p></div>
+      <div id="evidenceList" class="evidence-list"></div><div id="voteGrid" class="vote-grid"></div>
+      <button id="skipVote" class="secondary" type="button">DECLARAR FALTA DE PRUEBAS</button>
+    </div>
+  </section>
+
+  <section id="result" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal-card result-card"><p id="resultTag" class="tag"></p><div id="resultIcon" class="result-icon">✦</div><h2 id="resultTitle"></h2><p id="resultText"></p><div id="resultStats"></div><button id="retryBtn" class="primary" type="button">VOLVER A JUGAR</button></div>
+  </section>
   <script src="game.js"></script>
 </body>
 </html>
